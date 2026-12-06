@@ -285,8 +285,6 @@ img { display: block; max-inline-size: 100%; }
 .work-feature h3 span { font: 400 .7em/1 var(--sans); color: var(--moss); }
 .work-feature p { line-height: 1.65; }
 .work-feature img { width: 100%; height: auto; border-radius: 4px; }
-.work-feature figcaption { margin-top: 5px; color: var(--muted); font-size: 12px; line-height: 1.5; }
-.work-feature figcaption a { color: inherit; }
 @media (max-width: 650px) {
   .work-feature { grid-template-columns: 1fr; gap: 12px; }
 }
