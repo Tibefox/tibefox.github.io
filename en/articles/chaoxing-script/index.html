@@ -6,13 +6,13 @@
 <meta name="robots" content="noindex,nofollow">
 <title>I Built a Chaoxing Quiz Bot So I Could Skip Class · Tibetan Fox</title>
 <link rel="alternate" hreflang="zh-CN" href="/articles/chaoxing-script/">
-<link rel="icon" href="/assets/huban-whiskers.webp">
-<link rel="stylesheet" href="/edition.css?v=5ce4f4f68550">
+<link rel="icon" href="/assets/huban-whiskers-light.webp">
+<link rel="stylesheet" href="/edition.css?v=85c5634ddb09">
 </head>
 <body class="notes" id="top">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="wrap header-inner">
-  <a class="brand" href="/en/"><img src="/assets/huban-whiskers.webp" width="40" height="40" alt=""><span>Tibetan Fox</span></a>
+  <a class="brand" href="/en/"><img src="/assets/huban-whiskers-light.webp" width="40" height="40" alt=""><span>Tibetan Fox</span></a>
   <nav aria-label="Main navigation">
     <a href="/en/">Home</a><a href="/en/projects/">Projects</a><a href="/en/articles/" aria-current="page">Articles</a><a href="/en/resume/">About</a>
     <a class="language-switch" href="/articles/chaoxing-script/" lang="zh-CN" hreflang="zh-CN" aria-label="切换到中文" title="切换到中文">
@@ -42,9 +42,9 @@
 <p>Twenty seconds into the test, Codex reported that Chaoxing kept saying I was doing things too frequently. I tried it myself a few times. Same message. It refused to refresh. Lots of sites limit repeated requests like this to protect themselves.</p>
 <p>Could I refresh less often? In the busiest stretch of that first class, our instructor had sent roughly one question every thirty seconds. I tried sending questions in a test group I’d set up with my roommate. Even with the finger speed I’d cultivated over twenty years of being single, my full attention on the job and no wrong buttons or settings, I could only send two or three a minute through Chaoxing’s horrendous interface.</p>
 <p>Suppose our instructor had trained for this and could send three questions, one every twenty seconds. Question one goes out at zero and closes at sixty. Question two opens at twenty and closes at eighty. Question three runs from forty to a hundred. From the first question appearing to the last one closing, you have a hundred seconds.</p>
-<p><img src="/articles/chaoxing-script/assets/three-question-timeline-comic.png" alt="Timeline for three timed questions" loading="lazy" width="1800" height="875" srcset="/articles/chaoxing-script/display/three-question-timeline-comic.png.webp" /></p>
+<p><img src="/articles/chaoxing-script/display/three-question-timeline-comic.png.webp" alt="Timeline for three timed questions" loading="lazy" width="1800" height="875" /></p>
 <p>The first one looks easy: sixty seconds. But if we spend all sixty on it, the next two are tight. Refresh every twenty seconds and the instructor might post just after every refresh. Each question could sit there for almost twenty seconds before we even see it. Our one-minute timer is down to about forty seconds.</p>
-<p><img src="/articles/chaoxing-script/assets/three-question-timeline-refresh-20s-comic.png" alt="Time left to answer after a twenty-second delay" loading="lazy" width="1800" height="875" srcset="/articles/chaoxing-script/display/three-question-timeline-refresh-20s-comic.png.webp" /></p>
+<p><img src="/articles/chaoxing-script/display/three-question-timeline-refresh-20s-comic.png.webp" alt="Time left to answer after a twenty-second delay" loading="lazy" width="1800" height="875" /></p>
 <p>That assumes we can reliably refresh every twenty seconds. Stretch the interval and the unluckiest question waits even longer. If the old man got inspired and fired off four or five in a row, we might get the first two. There go the rest of my participation marks.</p>
 <p>I set the interval to twenty seconds to see whether Chaoxing would let me get away with it. A few refreshes later, up popped the same warning.</p>
 <p>So much for the web script. This was going to be more complicated than I’d thought.</p>
@@ -57,10 +57,10 @@
 <h3 id="what-does-python-actually-see-in-an-emulator">What does Python actually see in an emulator?</h3>
 <p>On a web page, Python can start with the browser’s DOM tree. The question, options and buttons you see on screen have corresponding elements in the tree. The script can find one and ask the browser to click it. Where would Python find any of that in an Android emulator?</p>
 <p>I installed a little helper in the emulator to read the current Chaoxing screen. Python talks to it through ADB, the Android Debug Bridge. The helper asks Android’s accessibility interface for the current window’s node tree, gathers the text, positions and clickability of the controls into XML, and sends it back over ADB. Now Python knows both what a button says and where it is.</p>
-<p><img src="/articles/chaoxing-script/assets/dom-and-android-ui-tree-comic.png" alt="A web DOM tree compared with an Android UI tree" loading="lazy" width="2100" height="1100" srcset="/articles/chaoxing-script/display/dom-and-android-ui-tree-comic.png.webp" /></p>
+<p><img src="/articles/chaoxing-script/display/dom-and-android-ui-tree-comic.png.webp" alt="A web DOM tree compared with an Android UI tree" loading="lazy" width="2100" height="1100" /></p>
 <p>Plenty can still go wrong. Some buttons need scrolling into view. Sometimes a course notification has to be dismissed before an option can be tapped. The best way I found to handle all that was to keep trying things. I sent my test group every weird format I could think of: true-or-false questions, polls, single-choice questions with anywhere from two to twelve options. I had the AI handle them one at a time. The worst assumption you can make is “that one worked, so this one probably will too.” Even after all those tests, the real thing found plenty of holes.</p>
 <p>I sent a single-choice question with seven options and waited ages for the submission receipt. Nothing. I checked Chaoxing: it really hadn’t been submitted. Codex and I traced it to the submit button. The options had pushed it off the bottom of the screen, leaving exactly one pixel showing. Android’s accessibility interface had pronounced the button “visible.”</p>
-<p><img src="/articles/chaoxing-script/assets/one-pixel-submit.png" alt="One row of pixels of the submit button is showing; the script has ticked “visible”" loading="lazy" width="1672" height="941" srcset="/articles/chaoxing-script/display/one-pixel-submit.png.webp" /></p>
+<p><img src="/articles/chaoxing-script/display/one-pixel-submit.png.webp" alt="One row of pixels of the submit button is showing; the script has ticked “visible”" loading="lazy" width="1672" height="941" /></p>
 <p>Very precise. To be fair, it hadn’t said <em>how much</em> was visible.</p>
 <p>So it wasn’t enough for the script to see the button. It had to be able to hit it. If the button wasn’t fully on screen, the script needed to scroll, check its new position and then tap.</p>
 <p>An image in an answer option could blow the whole thing up too. You can read the words in the picture. The node reader might only know that there’s a picture there. With no text description on the node, Python can’t even read the complete list of choices. I decided to try OCR later. For now, let’s stick to text questions.</p>
@@ -92,7 +92,7 @@
 </blockquote>
 <p>The script had opened the first question and was still thinking about its answer when the second pop-up arrived. Its logic was still at “wait for answer.” By the time the language model came back and the script eagerly went to select an option and submit, the options were gone. In their place: one enormous pop-up.</p>
 <p>The script was stumped. “Nobody said anything in the code about a pop-up!”</p>
-<p><img src="/articles/chaoxing-script/assets/quiz-popup.png" alt="Just as the pointer reaches option B, a new activity pop-up covers the choices" loading="lazy" width="1672" height="941" srcset="/articles/chaoxing-script/display/quiz-popup.png.webp" /></p>
+<p><img src="/articles/chaoxing-script/display/quiz-popup.png.webp" alt="Just as the pointer reaches option B, a new activity pop-up covers the choices" loading="lazy" width="1672" height="941" /></p>
 <p>I couldn’t just tell it to dismiss the pop-up. The pop-up was how it discovered activities in the first place. Scratch that idea too.</p>
 <h4 id="what-finally-worked-read-the-activities-in-the-group-chat">What finally worked: read the activities in the group chat</h4>
 <p>After all those dead ends, I settled on watching the activity cards in the group chat. The next time a giant pop-up appeared, I could finally tap Cancel. The activity would still be in the chat.</p>
@@ -109,19 +109,19 @@
 <p>There was a catch. I had to be signed in, with both deep thinking and web search turned off. Search slowed it down a bit. And those settings were anything but reliable.</p>
 <p>Refresh the page and search turned itself back on. Ask too many questions and the site wanted a human verification check. I was already thinking about a one-click launcher. Opening a browser, signing in to DeepSeek and possibly signing in all over again every time I wanted to run the script sounded like a nuisance.</p>
 <p>So yes, I could borrow DeepSeek’s web interface. It was just fiddly and unreliable.</p>
-<p><img src="/articles/chaoxing-script/assets/deepseek-web-whale.png" alt="A muscle-bound Liang Wenfeng blocks the user while the whale girl watches from behind him" loading="lazy" width="1672" height="941" srcset="/articles/chaoxing-script/display/deepseek-web-whale.png.webp" /></p>
+<p><img src="/articles/chaoxing-script/display/deepseek-web-whale.png.webp" alt="A muscle-bound Liang Wenfeng blocks the user while the whale girl watches from behind him" loading="lazy" width="1672" height="941" /></p>
 <h3 id="a-small-local-model-with-bm25-retrieval">A small local model with BM25 retrieval</h3>
 <p>The questions were mostly about software engineering. Why not turn the lecture slides into a knowledge base, then have a small local model look up the material and answer from that?</p>
 <p>I started with BM25. A question might use different wording from the slides, but a multiple-choice question comes with several more chances to get a match: the options themselves often contain the exact terms used in class.</p>
 <p>I set up Qwen3-4B-Instruct-2507 locally and asked Codex to extract the slides page by page, keeping the filename and page number for each one. When the script starts, Python splits long pages into shorter passages. Those are what it searches at question time.</p>
 <p>Each search uses both the question and every option. BM25 scores the passages and picks up to two, highest score first, with at most one passage per page. Python gives the original passages, question and options to the local model, which returns the option identifier. One day I’d like to give it a few more passages and see how many more questions it gets right, and how many extra seconds that costs.</p>
-<p><img src="/articles/chaoxing-script/assets/open-book-model.png" alt="Qwen takes an open-book test with two slide excerpts and an answer sheet marked B" loading="lazy" width="1672" height="941" srcset="/articles/chaoxing-script/display/open-book-model.png.webp" /></p>
+<p><img src="/articles/chaoxing-script/display/open-book-model.png.webp" alt="Qwen takes an open-book test with two slide excerpts and an answer sheet marked B" loading="lazy" width="1672" height="941" /></p>
 <p>The script has answered dozens of questions so far, and I haven’t caught it choosing a wrong answer yet. Something more embarrassing than a wrong answer did happen, though. The model was ready to go. The script couldn’t even read the question.</p>
 <h2 id="the-one-problem-i-still-havent-quite-solved-the-question-opens-but-the-script-sees-an-unfamiliar-format-and-quits">The one problem I still haven’t quite solved: the question opens, but the script sees an unfamiliar format and quits</h2>
 <p>During testing, all sorts of odd formats could bring it to a halt. Single-choice questions with different numbers of options. True or false. Polls with one answer or several. Whenever a case needed a human, I asked Codex to handle that particular format. We spent an afternoon on it, and by the end the script could do most of what I threw at it.</p>
 <p>On the text-only pages I’d tested, it could handle activities consisting of one single-choice or true-or-false question. Both single- and multiple-choice <em>polls</em> worked too. Multiple-answer questions in a classroom <em>exercise</em> were a different thing, and I hadn’t handled those yet.</p>
 <p>I was all set to use the script to skip that evening’s class. Then the instructor opened the class with three questions in a row. The script gave the same verdict on all three: “Manual intervention required.”</p>
-<p><img src="/articles/chaoxing-script/assets/manual-intervention-three-times.png" alt="“Manual intervention required” appears three times. The little figure labeled “User” takes out a phone" loading="lazy" width="2172" height="724" srcset="/articles/chaoxing-script/display/manual-intervention-three-times.png.webp" /></p>
+<p><img src="/articles/chaoxing-script/display/manual-intervention-three-times.png.webp" alt="“Manual intervention required” appears three times. The little figure labeled “User” takes out a phone" loading="lazy" width="2172" height="724" /></p>
 <p>I was floored. After all those formats I’d accounted for, how had <em>this</em> happened?</p>
 <p>I opened them. Oh. All three had landed squarely in the script’s blind spot. They all contained images.</p>
 <h2 id="ocr-youre-up">OCR, you’re up!</h2>
@@ -137,7 +137,7 @@
       bounds=&quot;[80,420][900,560]&quot; /&gt;
 </code></pre>
 <p>This time, <code>text</code> is empty. The script still knows this is option A, and <code>bounds</code> tells it where the picture is. What it doesn’t know is what the picture says. At least we already have the position. Now the script just needs a pair of eyes.</p>
-<p><img src="/articles/chaoxing-script/assets/ocr-option-crop.png" alt="The script locates the image in option A and OCR reads “update stock”" loading="lazy" width="1672" height="941" srcset="/articles/chaoxing-script/display/ocr-option-crop.png.webp" /></p>
+<p><img src="/articles/chaoxing-script/display/ocr-option-crop.png.webp" alt="The script locates the image in option A and OCR reads “update stock”" loading="lazy" width="1672" height="941" /></p>
 <p>I added OCR at the point where the script reads the question. If the question and options are text, it still reads them from the XML. For an embedded picture like the one above, it crops that region from a screenshot using <code>bounds</code> and passes it to OCR. For a tappable image attachment, it opens the original before reading it. When the script gets the picture, it already knows the picture belongs to A, so the recognized sentence goes into the body of option A. Once it has the full question and choices, it’s back to the usual business of looking up the slides and asking the model.</p>
 <p>I made a few single-choice questions that mixed images and text. They all worked. The time per question went from about twenty seconds to about forty. Forty is just about fast enough to get by, but it won’t cover every kind of question. That’s something to work on later.</p>
 <h2 id="the-ending">The ending</h2>
@@ -146,7 +146,7 @@
 <p>Now I could leave my spare computer in the dorm and have it answer questions during class. The only snag was that I still hadn’t handled some unusual question types or tests with lots of questions strung together.</p>
 <p>Could I finally put my phone in my pocket and skip class with a clear conscience?</p>
 <p>Last class I decided to give the script one final check. I left the spare computer running in the dorm and went to class to watch it remotely over UU Remote. The instructor sent a whole bunch of quick-response questions and exercises: strings of multiple-choice questions and a long series of fill-in-the-blanks. Conspicuously absent were the things my script was good at: a single choice, a poll, a true-or-false question, on its own.</p>
-<p><img src="/articles/chaoxing-script/assets/dorm-remote-desktop.png" alt="The dorm computer is running. In class, a sweating little figure watches it answer questions remotely on a phone" loading="lazy" width="1774" height="887" srcset="/articles/chaoxing-script/display/dorm-remote-desktop.png.webp" /></p>
+<p><img src="/articles/chaoxing-script/display/dorm-remote-desktop.png.webp" alt="The dorm computer is running. In class, a sweating little figure watches it answer questions remotely on a phone" loading="lazy" width="1774" height="887" /></p>
 <p>I had a few more choice words for my instructor’s ancestors.</p>
 <p>I still can’t skip class.</p>
 </div>
